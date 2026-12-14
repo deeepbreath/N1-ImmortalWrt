@@ -16,7 +16,7 @@ cp -rf clone/amlogic/luci-app-amlogic clone/honk/luci-app-honk clone/quickfile/l
 cp -rf clone/istore/luci/luci-app-store clone/istore/luci/luci-lib-taskd clone/istore/luci/luci-lib-xterm clone/nas-luci/luci/luci-app-quickstart feeds/luci/applications/
 cp -rf clone/istore/luci/taskd feeds/packages/utils/
 cp -rf clone/honk/honk clone/quickfile/quickfile clone/nas/network/services/quickstart feeds/packages/net/
-sed -i 's/--set=llvm.download-ci-llvm=true/--set=llvm.download-ci-llvm=false/' feeds/lang/rust/Makefile
+sed -i 's/--set=llvm.download-ci-llvm=true/--set=llvm.download-ci-llvm=false/' feeds/packages/lang/rust/Makefile
 
 # Clean packages
 rm -rf clone
