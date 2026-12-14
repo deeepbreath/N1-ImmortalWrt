@@ -1,0 +1,16 @@
+#!/bin/sh
+# First-boot defaults: no DHCP server on LAN, and the IPv6 interface joins the lan firewall zone.
+
+# LuCI: Network -> Interfaces -> LAN -> DHCP Server -> Ignore interface
+uci -q set dhcp.lan.ignore='1'
+uci -q commit dhcp
+
+# LuCI: Network -> Interfaces -> lan6 -> Firewall Settings -> lan
+zone="$(uci -q show firewall | sed -n "s/^firewall\.\([^.]*\)\.name='lan'\$/\1/p" | head -n 1)"
+if [ -n "$zone" ]; then
+	uci -q del_list "firewall.$zone.network='lan6'"
+	uci -q add_list "firewall.$zone.network='lan6'"
+	uci -q commit firewall
+fi
+
+exit 0

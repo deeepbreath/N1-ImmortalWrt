@@ -2,11 +2,13 @@
 
 本固件适配斐讯 N1 旁路由模式，追求轻量，不具备 PPPoE、WiFi 相关功能。仅包含默认皮肤及以下 luci-app：
 
+- [luci-app-adguardhome](https://github.com/immortalwrt/luci/tree/openwrt-25.12/applications/luci-app-adguardhome)：AdGuard Home，DNS 去广告。LuCI 界面与核心一起编入固件
 - [luci-app-amlogic](https://github.com/ophub/luci-app-amlogic)：系统更新、文件传输、CPU 调频等
-- [luci-app-dae](https://github.com/daeuniverse/openwrt-packages)：基于 eBPF 分流的代理工具。内存占用稍大、上手门槛较高，但直连流量处理性能大幅强于 OpenClash、SSRplus、Passwall 等用户态代理工具
-- [luci-app-passwall](https://github.com/Openwrt-Passwall/openwrt-passwall)：传统代理工具。内存占用稍低、简单易用
-- [luci-app-podman](https://github.com/Zerogiven-OpenWRT-Packages/luci-app-podman)：容器管理
-- luci-app-samba4：存储共享
+- [luci-app-dockerman](https://github.com/immortalwrt/luci/tree/openwrt-25.12/applications/luci-app-dockerman)：Docker 管理界面（JS 版）
+- [luci-app-honk](https://github.com/kenzok8/openwrt-honk)：基于 eBPF 分流的透明代理工具。流量在内核态分流，直连流量几乎零开销，配置沿用 dae 风格
+- [luci-app-quickfile](https://github.com/sbwml/luci-app-quickfile)：网页端文件管理器。依赖 nginx，LuCI 的 Web 服务也随之换成 nginx
+- [luci-app-quickstart](https://github.com/linkease/nas-packages-luci)：快速开始向导，含简体中文
+- [luci-app-store](https://github.com/linkease/istore)：iStore 应用商店，可在界面里按需安装插件
 
 # 致谢
 

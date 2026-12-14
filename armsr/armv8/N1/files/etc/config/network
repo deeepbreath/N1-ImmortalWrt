@@ -9,8 +9,13 @@ config interface 'lan'
 	option device 'eth0'
 	option ipaddr '10.0.0.10/24'
 	option gateway '10.0.0.1'
+	list dns '10.0.0.1'
 	option multipath 'off'
 	option delegate '0'
+
+config interface 'lan6'
+	option proto 'dhcpv6'
+	option device '@lan'
 
 config globals 'globals'
 	option packet_steering '2'
