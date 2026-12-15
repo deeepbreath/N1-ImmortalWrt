@@ -50,6 +50,9 @@ jobs:
         working-directory: ./openwrt
         run: |
           make defconfig
+          for p in luci-app-store luci-app-quickstart luci-compat; do
+            grep -q "^CONFIG_PACKAGE_$p=y" .config || { echo "ERROR: $p was dropped by defconfig"; exit 1; }
+          done
           make download -j$(( $(nproc) * 2 ))
 
       - name: Compile rootfs
