@@ -1,14 +1,16 @@
 # 项目简介
 
-本固件适配斐讯 N1 旁路由模式，追求轻量，不具备 PPPoE、WiFi 相关功能。仅包含默认皮肤及以下 luci-app：
+本固件适配斐讯 N1 旁路由模式，追求轻量，不具备 PPPoE、WiFi 相关功能。仅包含以下 luci-app 与主题：
 
 - [luci-app-adguardhome](https://github.com/immortalwrt/luci/tree/openwrt-25.12/applications/luci-app-adguardhome)：AdGuard Home，DNS 去广告。LuCI 界面与核心一起编入固件
 - [luci-app-amlogic](https://github.com/ophub/luci-app-amlogic)：系统更新、文件传输、CPU 调频等
 - [luci-app-dockerman](https://github.com/immortalwrt/luci/tree/openwrt-25.12/applications/luci-app-dockerman)：Docker 管理界面（JS 版）
 - [luci-app-honk](https://github.com/kenzok8/openwrt-honk)：基于 eBPF 分流的透明代理工具。流量在内核态分流，直连流量几乎零开销，配置沿用 dae 风格
+- [luci-app-maofan](https://github.com/huladabang/luci-theme-maofan)：MaoFan 家庭网络仪表盘（配合 maofan-data / maofan-stun / nlbwmon）
 - [luci-app-quickfile](https://github.com/sbwml/luci-app-quickfile)：网页端文件管理器。依赖 nginx，LuCI 的 Web 服务也随之换成 nginx
 - [luci-app-quickstart](https://github.com/linkease/nas-packages-luci)：快速开始向导，含简体中文
 - [luci-app-store](https://github.com/linkease/istore)：iStore 应用商店，可在界面里按需安装插件
+- [luci-theme-maofan](https://github.com/huladabang/luci-theme-maofan)：MaoFan 主题，已设为默认主题
 
 # 致谢
 
