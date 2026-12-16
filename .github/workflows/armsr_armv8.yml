@@ -67,7 +67,8 @@ jobs:
           openwrt_board: s905d
           kernel_repo: ophub/kernel
           kernel_usage: flippy
-          openwrt_kernel: 6.12.y
+          openwrt_kernel: 6.12.121
+          auto_kernel: false
           builder_name: kay
           openwrt_files: armsr/armv8/N1/files
 
