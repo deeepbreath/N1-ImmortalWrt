@@ -8,8 +8,6 @@
 - [luci-app-honk](https://github.com/kenzok8/openwrt-honk)：基于 eBPF 分流的透明代理工具。流量在内核态分流，直连流量几乎零开销，配置沿用 dae 风格
 - [luci-app-maofan](https://github.com/huladabang/luci-theme-maofan)：MaoFan 家庭网络仪表盘（配合 maofan-data / maofan-stun / nlbwmon）
 - [luci-app-quickfile](https://github.com/sbwml/luci-app-quickfile)：网页端文件管理器。依赖 nginx，LuCI 的 Web 服务也随之换成 nginx
-- [luci-app-quickstart](https://github.com/linkease/nas-packages-luci)：快速开始向导，含简体中文
-- [luci-app-store](https://github.com/linkease/istore)：iStore 应用商店，可在界面里按需安装插件
 - [luci-theme-maofan](https://github.com/huladabang/luci-theme-maofan)：MaoFan 主题，已设为默认主题
 
 # 致谢

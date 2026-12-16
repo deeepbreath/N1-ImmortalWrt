@@ -50,9 +50,6 @@ jobs:
         working-directory: ./openwrt
         run: |
           make defconfig
-          for p in luci-app-store luci-app-quickstart luci-compat; do
-            grep -q "^CONFIG_PACKAGE_$p=y" .config || { echo "ERROR: $p was dropped by defconfig"; exit 1; }
-          done
           make download -j$(( $(nproc) * 2 ))
 
       - name: Compile rootfs
@@ -67,8 +64,7 @@ jobs:
           openwrt_board: s905d
           kernel_repo: ophub/kernel
           kernel_usage: flippy
-          openwrt_kernel: 6.12.121
-          auto_kernel: false
+          openwrt_kernel: 6.12.y
           builder_name: kay
           openwrt_files: armsr/armv8/N1/files
 
