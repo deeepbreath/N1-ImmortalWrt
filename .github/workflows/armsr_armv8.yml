@@ -83,6 +83,8 @@ jobs:
       - name: Upload N1 firmware to release
         run: |
           tag="ImmortalWrt_${{ env.FILE_DATE }}"
+          repo="${{ github.repository }}"
+          sha="${{ github.sha }}"
           # ophub's packer emits openwrt_amlogic_*.img.gz; publish as ImmortalWrt_amlogic_*.img.gz.
           out="${{ env.PACKAGED_OUTPUTPATH }}"
           for f in "$out"/openwrt_*.img.gz; do
@@ -90,8 +92,53 @@ jobs:
             base="${f##*/}"
             sudo mv -f "$f" "$out/ImmortalWrt_${base#openwrt_}"
           done
-          gh release create $tag --repo ${{ github.repository }} --title "$tag" --notes "$(printf '首次使用建议全新刷写\n* 基本信息\nIP: 10.0.0.10\n账户: root\n密码: password')" 2> /dev/null || true
-          gh release upload $tag "$out"/*.img.gz --repo ${{ github.repository }} --clobber
+
+          # Release notes: install info + CHANGELOG.md entry for today
+          # (falls back to commits since the previous release).
+          notes="$(mktemp)"
+          prev_tag="$(gh release list --repo "$repo" --limit 20 --json tagName \
+            --jq "[.[] | select(.tagName != \"$tag\")][0].tagName // empty" 2>/dev/null || true)"
+          date_dash="$(printf '%s' "${{ env.FILE_DATE }}" | sed 's/\(....\)\(..\)\(..\)/\1-\2-\3/')"
+          {
+            printf '首次使用建议全新刷写\n'
+            printf '* 基本信息\n'
+            printf 'IP: 10.0.0.10\n'
+            printf '账户: root\n'
+            printf '密码: password\n'
+            printf '\n## 更新内容\n\n'
+            changes=""
+            if [ -f "$GITHUB_WORKSPACE/CHANGELOG.md" ]; then
+              changes="$(awk -v d="## $date_dash" '
+                $0 == d { on = 1; next }
+                on && /^## / { exit }
+                on { print }
+              ' "$GITHUB_WORKSPACE/CHANGELOG.md" | sed '/^[[:space:]]*$/d' || true)"
+            fi
+            if [ -n "$changes" ]; then
+              printf '%s\n' "$changes"
+            elif [ -n "$prev_tag" ]; then
+              changes="$(gh api "repos/$repo/compare/$prev_tag...$sha" \
+                --jq '.commits[] | "- " + (.commit.message | split("\n")[0]) + " (" + .sha[0:7] + ")"' 2>/dev/null || true)"
+              if [ -n "$changes" ]; then
+                printf '%s\n' "$changes"
+              else
+                printf -- '- 重新构建，无新增提交\n'
+              fi
+            else
+              printf -- '- 首个版本\n'
+            fi
+            if [ -n "$prev_tag" ]; then
+              printf '\n**完整对比**：https://github.com/%s/compare/%s...%s\n' "$repo" "$prev_tag" "$sha"
+            fi
+          } > "$notes"
+
+          if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
+            gh release edit "$tag" --repo "$repo" --title "$tag" --notes-file "$notes"
+          else
+            gh release create "$tag" --repo "$repo" --title "$tag" --notes-file "$notes"
+          fi
+          gh release upload "$tag" "$out"/*.img.gz --repo "$repo" --clobber
+          rm -f "$notes"
 
       - name: Delete old releases
         run: |
