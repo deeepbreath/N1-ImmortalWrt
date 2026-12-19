@@ -82,9 +82,16 @@ jobs:
 
       - name: Upload N1 firmware to release
         run: |
-          tag="OpenWrt_${{ env.FILE_DATE }}"
+          tag="ImmortalWrt_${{ env.FILE_DATE }}"
+          # ophub's packer emits openwrt_amlogic_*.img.gz; publish as ImmortalWrt_amlogic_*.img.gz.
+          out="${{ env.PACKAGED_OUTPUTPATH }}"
+          for f in "$out"/openwrt_*.img.gz; do
+            [ -e "$f" ] || continue
+            base="${f##*/}"
+            sudo mv -f "$f" "$out/ImmortalWrt_${base#openwrt_}"
+          done
           gh release create $tag --repo ${{ github.repository }} --title "$tag" --notes "$(printf '首次使用建议全新刷写\n* 基本信息\nIP: 10.0.0.10\n账户: root\n密码: password')" 2> /dev/null || true
-          gh release upload $tag ${{ env.PACKAGED_OUTPUTPATH }}/*.img.gz --repo ${{ github.repository }} --clobber
+          gh release upload $tag "$out"/*.img.gz --repo ${{ github.repository }} --clobber
 
       - name: Delete old releases
         run: |
