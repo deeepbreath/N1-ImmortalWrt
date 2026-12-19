@@ -18,12 +18,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@main
 
+      # dae/daed pull in a Go 1.27 toolchain and build eBPF programs on top of
+      # the normal ImmortalWrt build; drop preinstalled toolchains we never use
+      # to keep ~25GB free and avoid "No space left on device".
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android \
+                      /usr/local/share/boost /opt/hostedtoolcache/CodeQL \
+                      /usr/local/.ghcup /opt/hostedtoolcache 2>/dev/null || true
+          sudo docker image prune -af || true
+          df -h /
+
       - name: Initialize environment
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
           sudo -E apt-get -qq update > /dev/null
-          sudo -E apt-get -qq install -y autopoint device-tree-compiler gettext gperf intltool libelf-dev libncurses-dev python3-docutils python3-ply python3-pyelftools > /dev/null
+          # llvm provides llc/opt/llvm-dis/llvm-strip for bpf.mk; the runner only ships clang.
+          sudo -E apt-get -qq install -y autopoint device-tree-compiler gettext gperf intltool libelf-dev libncurses-dev llvm python3-docutils python3-ply python3-pyelftools > /dev/null
           sudo mkdir -p /workdir
           sudo chown $USER:$GROUPS /workdir
 
