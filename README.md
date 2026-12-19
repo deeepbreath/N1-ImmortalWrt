@@ -1,6 +1,6 @@
 # 项目简介
 
-本固件适配斐讯 N1 旁路由模式，追求轻量，不具备 PPPoE、WiFi 相关功能。仅包含以下 luci-app 与主题：
+本固件适配斐讯 N1 旁路由模式，固件包含完整 IPv6 支持，追求轻量，不具备 PPPoE、WiFi 相关功能。仅包含以下 luci-app 与主题：
 
 - [luci-app-adguardhome](https://github.com/immortalwrt/luci/tree/openwrt-25.12/applications/luci-app-adguardhome)：AdGuard Home，DNS 去广告。LuCI 界面与核心一起编入固件
 - [luci-app-amlogic](https://github.com/ophub/luci-app-amlogic)：系统更新、文件传输、CPU 调频等
