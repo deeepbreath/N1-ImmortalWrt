@@ -31,9 +31,12 @@ jobs:
           # flippy's kernel build); drop them so kbuild rebuilds them for x86-64.
           find "$WORK/headers/scripts" -type f -exec sh -c 'head -c 4 "$1" 2>/dev/null | grep -q ELF && rm -f "$1"' _ {} \;
           # Keep generated config files newer than .config so syncconfig is not rerun.
-          # flippy's kernel was built with gcc 15; drop the gcc-15-only option flag so
-          # kbuild falls back to -falign-functions=4 for the distro gcc 13 cross compiler.
+          # flippy's kernel was built with gcc 15 natively; drop the gcc-15-only option flag
+          # so kbuild falls back to -falign-functions=4 for the distro gcc 13 cross compiler.
+          # auto.conf.cmd forces syncconfig when CC/LD/etc. differ from the original build,
+          # so strip it down (the header tarball has no Kconfig sources to resync from).
           sed -i '/CONFIG_CC_HAS_MIN_FUNCTION_ALIGNMENT/d' "$WORK/headers/include/config/auto.conf" "$WORK/headers/include/generated/autoconf.h"
+          printf 'autoconfig := include/config/auto.conf\n' > "$WORK/headers/include/config/auto.conf.cmd"
           touch "$WORK/headers/include/config/auto.conf" \
                 "$WORK/headers/include/config/auto.conf.cmd" \
                 "$WORK/headers/include/generated/autoconf.h" \
