@@ -128,6 +128,29 @@ jobs:
           cp "$WORK/oaf-src/oaf.ko" "$dest/oaf.ko"
           ls -lh "$dest/oaf.ko"
 
+      # The banner is shipped through ophub's common-files, i.e. after base-files ran its
+      # VERSION_SED_SCRIPT, so expand %D/%V/%C here from the built rootfs release info.
+      - name: Render banner version info
+        run: |
+          set -euo pipefail
+          set -- openwrt/bin/targets/armsr/armv8/*rootfs.tar.gz
+          rootfs="$1"
+          list="$(mktemp)"
+          rel="$(mktemp)"
+          tar -tzf "$rootfs" > "$list"
+          member="$(grep -m 1 'etc/openwrt_release$' "$list")"
+          tar -xzf "$rootfs" -O "$member" > "$rel"
+          . "$rel"
+          banner="armsr/armv8/N1/files/etc/banner"
+          sed -i \
+            -e "s|%D|${DISTRIB_ID}|g" \
+            -e "s|%V|${DISTRIB_RELEASE}|g" \
+            -e "s|%C|${DISTRIB_REVISION}|g" \
+            "$banner"
+          echo "Banner version line: ${DISTRIB_ID} ${DISTRIB_RELEASE}, ${DISTRIB_REVISION}"
+          grep -Fx "${DISTRIB_ID} ${DISTRIB_RELEASE}, ${DISTRIB_REVISION}" "$banner"
+          rm -f "$list" "$rel"
+
       - name: Package N1 firmware
         uses: ophub/amlogic-s9xxx-openwrt@main
         with:
