@@ -4,9 +4,8 @@
 
 ## 2026-12-20
 
-- 新增 luci-app-daede 插件：dae 透明代理（eBPF 分流）的 LuCI 管理界面，固件内置 dae 后端
-- 精简掉 daed 后端，luci-app-daede 默认后端改为 dae
-- 内核启用 BTF / XDP sockets，使用宿主 LLVM 工具链编译 dae 的 eBPF 程序
-- 新增 nginx + uwsgi CGI 中继，供 LuCI 页面与 dae 订阅导入使用
+- 新增 OpenAppFilter（luci-app-oaf）插件：基于 DPI 的应用识别与家长控制 / 应用过滤，支持按用户、MAC 过滤应用
+- 移除 luci-app-daede 插件及其 nginx / uwsgi 配置
+- 移除旧 Release 清理步骤，历史 Release 永久保留
 - Release 与固件命名改为 `ImmortalWrt_日期` / `ImmortalWrt_amlogic_*`，同步更新 amlogic 在线更新的 tag 关键字
-- 构建流程清理 runner 磁盘并安装 llvm，Releases 页面自动附带每次更新说明
+- 构建流程清理 runner 磁盘，Releases 页面自动附带每次更新说明
