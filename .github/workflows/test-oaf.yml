@@ -44,10 +44,11 @@ jobs:
 
           git clone --depth=1 https://github.com/destan19/OpenAppFilter "$WORK/OpenAppFilter"
           cp -rf "$WORK/OpenAppFilter/oaf/src" "$WORK/oaf-src"
-          # The header tarball omits scripts/selinux headers; skip that host tool.
-          sed -i 's/^subdir-\$(CONFIG_SECURITY_SELINUX) += selinux/# disabled: headers-only tree/' "$WORK/headers/scripts/Makefile"
-          # Rebuild the host tools (fixdep, modpost, ...) for x86-64 and prepare the tree.
-          make -C "$WORK/headers" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules_prepare
+          # Build only the host tools needed for external modules (fixdep + modpost);
+          # the header tarball omits sources for the other scripts/ host programs.
+          sed -i 's/^scripts: scripts_basic scripts_dtc$/scripts: scripts_basic/' "$WORK/headers/Makefile"
+          printf 'subdir-y := mod\n' > "$WORK/headers/scripts/Makefile"
+          make -C "$WORK/headers" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- HOSTCC=gcc scripts
           make -C "$WORK/headers" M="$WORK/oaf-src" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
             KCFLAGS="-Wno-error=missing-prototypes -Wno-error=strict-prototypes -Wno-error=missing-declarations -Wno-error=unused-variable -Wno-error=declaration-after-statement -Wno-error=implicit-fallthrough -Wno-error=missing-braces -Wno-error=parentheses -Wno-error=format -Wno-frame-larger-than" \
             modules
