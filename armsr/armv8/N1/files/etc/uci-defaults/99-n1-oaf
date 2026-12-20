@@ -14,5 +14,6 @@ uci -q set firewall.@defaults[0].flow_offloading_hw='0'
 uci -q set firewall.@defaults[0].fullcone='0'
 uci -q commit firewall
 
+/etc/init.d/oaf-ko enable
 /etc/init.d/appfilter enable
 exit 0

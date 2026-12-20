@@ -1,0 +1,15 @@
+#!/bin/sh /etc/rc.common
+# Load the OAF kernel module before /etc/init.d/appfilter (START=96) starts oafd.
+# The module is compiled by CI against the flippy kernel that ophub's packer
+# installs, and is shipped as /lib/modules/<kver>/kernel/extra/oaf.ko.  The
+# flippy modules.dep has no entry for it, so modprobe cannot find it by name;
+# load the dependency and the module explicitly instead.
+
+START=95
+
+start() {
+	lsmod | grep -q '^oaf[[:space:]]' && return 0
+	modprobe nf_reject_ipv4 2>/dev/null
+	insmod "/lib/modules/$(uname -r)/kernel/extra/oaf.ko" 2>/dev/null
+	return 0
+}

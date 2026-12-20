@@ -33,7 +33,7 @@ jobs:
           DEBIAN_FRONTEND: noninteractive
         run: |
           sudo -E apt-get -qq update > /dev/null
-          sudo -E apt-get -qq install -y autopoint device-tree-compiler gettext gperf intltool libelf-dev libncurses-dev python3-docutils python3-ply python3-pyelftools > /dev/null
+          sudo -E apt-get -qq install -y autopoint device-tree-compiler gcc-aarch64-linux-gnu gettext gperf intltool kmod libelf-dev libncurses-dev python3-docutils python3-ply python3-pyelftools > /dev/null
           sudo mkdir -p /workdir
           sudo chown $USER:$GROUPS /workdir
 
@@ -66,6 +66,67 @@ jobs:
         working-directory: ./openwrt
         run: |
           make -j$(( $(nproc) + 1 )) || make -j1 V=s
+
+      # ophub's packer replaces /lib/modules with the flippy kernel's modules, so the
+      # kmod-oaf built by ImmortalWrt is discarded (and its vermagic would not match the
+      # flippy kernel anyway). Build oaf.ko against the same flippy kernel headers that
+      # the packer will use and ship it in the common files; it lands in
+      # /lib/modules/<kver>/kernel/extra/oaf.ko (inside kernel/ so the packer's
+      # "exactly one directory in /lib/modules/<kver>" check still passes).
+      - name: Build oaf module for flippy kernel
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/flippy"
+          mkdir -p "$WORK"
+
+          # Same selection logic as ophub's packer (expanded_assets HTML, latest 6.12.x).
+          kfile="$(curl -fsSL "https://github.com/ophub/kernel/releases/expanded_assets/kernel_flippy" \
+            | grep -oP '6\.12\.[0-9]+(?=\.tar\.gz)' | sort -urV | head -n 1).tar.gz"
+          echo "flippy kernel bundle: $kfile"
+          curl -fsSL "https://github.com/ophub/kernel/releases/download/kernel_flippy/$kfile" -o "$WORK/kernel.tar.gz"
+          tar -xzf "$WORK/kernel.tar.gz" -C "$WORK"
+          header="$(ls "$WORK"/6.12.*/header-*.tar.gz | head -n 1)"
+          mkdir -p "$WORK/headers"
+          tar -xzf "$header" -C "$WORK/headers"
+          kver="$(cat "$WORK/headers/include/config/kernel.release")"
+          echo "flippy kernel release: $kver"
+
+          # The header package ships aarch64 host tools and no Kconfig/scripts sources.
+          # Drop the aarch64 binaries so kbuild builds fixdep/modpost for x86-64, trim
+          # auto.conf.cmd's FORCE rules (CC differs from the original native gcc-15
+          # build) and drop the gcc-15-only option flag so the distro cross gcc falls
+          # back to -falign-functions=4.
+          find "$WORK/headers/scripts" -type f -exec sh -c 'head -c 4 "$1" 2>/dev/null | grep -q ELF && rm -f "$1"' _ {} \;
+          sed -i '/CONFIG_CC_HAS_MIN_FUNCTION_ALIGNMENT/d' \
+            "$WORK/headers/include/config/auto.conf" "$WORK/headers/include/generated/autoconf.h"
+          printf 'autoconfig := include/config/auto.conf\n' > "$WORK/headers/include/config/auto.conf.cmd"
+          touch "$WORK/headers/include/config/auto.conf" \
+                "$WORK/headers/include/config/auto.conf.cmd" \
+                "$WORK/headers/include/generated/autoconf.h" \
+                "$WORK/headers/include/generated/rustc_cfg"
+          sed -i 's/^scripts: scripts_basic scripts_dtc$/scripts: scripts_basic/' "$WORK/headers/Makefile"
+          printf 'subdir-y := mod\n' > "$WORK/headers/scripts/Makefile"
+          make -C "$WORK/headers" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- HOSTCC=gcc scripts
+
+          src="openwrt/package/OpenAppFilter/oaf/src"
+          if [ ! -d "$src" ]; then
+            git clone --depth=1 https://github.com/destan19/OpenAppFilter "$WORK/OpenAppFilter"
+            src="$WORK/OpenAppFilter/oaf/src"
+          fi
+          cp -rf "$src" "$WORK/oaf-src"
+          make -C "$WORK/headers" M="$WORK/oaf-src" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            KCFLAGS="-Wno-error=missing-prototypes -Wno-error=strict-prototypes -Wno-error=missing-declarations -Wno-error=unused-variable -Wno-error=declaration-after-statement -Wno-error=implicit-fallthrough -Wno-error=missing-braces -Wno-error=parentheses -Wno-error=format -Wno-frame-larger-than" \
+            modules
+          aarch64-linux-gnu-strip --strip-debug "$WORK/oaf-src/oaf.ko"
+          modinfo "$WORK/oaf-src/oaf.ko"
+          vermagic="$(modinfo -F vermagic "$WORK/oaf-src/oaf.ko")"
+          echo "vermagic: [$vermagic]"
+          [ "$vermagic" = "${kver} SMP preempt mod_unload aarch64" ]
+
+          dest="armsr/armv8/N1/files/lib/modules/${kver}/kernel/extra"
+          mkdir -p "$dest"
+          cp "$WORK/oaf-src/oaf.ko" "$dest/oaf.ko"
+          ls -lh "$dest/oaf.ko"
 
       - name: Package N1 firmware
         uses: ophub/amlogic-s9xxx-openwrt@main
