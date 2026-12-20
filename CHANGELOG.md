@@ -4,7 +4,7 @@
 
 ## 2026-12-20
 
-- 新增 OpenAppFilter（luci-app-oaf）插件：基于 DPI 的应用识别与家长控制 / 应用过滤，支持按用户、MAC 过滤应用
+- 新增 OpenAppFilter（luci-app-oaf）插件：基于 DPI 的应用识别与家长控制 / 应用过滤，支持按用户、MAC 过滤应用；默认以旁路由模式启用（LAN 接口 eth0，关闭 flow offloading / fullcone 避免流量绕过过滤）
 - 移除 luci-app-daede 插件及其 nginx / uwsgi 配置
 - 移除旧 Release 清理步骤，历史 Release 永久保留
 - Release 与固件命名改为 `ImmortalWrt_日期` / `ImmortalWrt_amlogic_*`，同步更新 amlogic 在线更新的 tag 关键字

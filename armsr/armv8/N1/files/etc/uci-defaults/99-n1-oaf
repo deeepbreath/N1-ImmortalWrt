@@ -1,0 +1,18 @@
+#!/bin/sh
+# OpenAppFilter on the N1 bypass router:
+# - LAN is eth0 (no br-lan bridge), so terminal detection needs lan_ifname=eth0
+# - work_mode=1 selects bypass mode (traffic is forwarded by this router)
+# - disable flow offloading / fullcone so connections are not accelerated past
+#   OAF's netfilter hook
+uci -q set fwx.global.lan_ifname='eth0'
+uci -q set fwx.network.work_mode='1'
+uci -q set fwx.advanced.disable_hnat='1'
+uci -q commit fwx
+
+uci -q set firewall.@defaults[0].flow_offloading='0'
+uci -q set firewall.@defaults[0].flow_offloading_hw='0'
+uci -q set firewall.@defaults[0].fullcone='0'
+uci -q commit firewall
+
+/etc/init.d/appfilter enable
+exit 0

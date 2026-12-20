@@ -7,7 +7,7 @@
 - [luci-app-dockerman](https://github.com/immortalwrt/luci/tree/openwrt-25.12/applications/luci-app-dockerman)：Docker 管理界面（JS 版）
 - [luci-app-honk](https://github.com/kenzok8/openwrt-honk)：基于 eBPF 分流的透明代理工具。流量在内核态分流，直连流量几乎零开销，配置沿用 dae 风格
 - [luci-app-maofan](https://github.com/huladabang/luci-theme-maofan)：MaoFan 家庭网络仪表盘（配合 maofan-data / maofan-stun / nlbwmon）
-- [luci-app-oaf](https://github.com/destan19/OpenAppFilter)：OAF（OpenAppFilter）家长控制 / 应用过滤插件，基于 DPI 识别应用，支持按用户、MAC 过滤
+- [luci-app-oaf](https://github.com/destan19/OpenAppFilter)：OAF（OpenAppFilter）家长控制 / 应用过滤插件，基于 DPI 识别应用，支持按用户、MAC 过滤；已默认以旁路由模式启用（LAN 接口 eth0）
 - [luci-app-quickfile](https://github.com/sbwml/luci-app-quickfile)：网页端文件管理器。依赖 nginx，LuCI 的 Web 服务也随之换成 nginx
 - [luci-theme-maofan](https://github.com/huladabang/luci-theme-maofan)：MaoFan 主题，已设为默认主题
 
