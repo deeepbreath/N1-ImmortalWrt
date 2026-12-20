@@ -44,6 +44,8 @@ jobs:
 
           git clone --depth=1 https://github.com/destan19/OpenAppFilter "$WORK/OpenAppFilter"
           cp -rf "$WORK/OpenAppFilter/oaf/src" "$WORK/oaf-src"
+          # The header tarball omits scripts/selinux headers; skip that host tool.
+          sed -i 's/^subdir-\$(CONFIG_SECURITY_SELINUX) += selinux/# disabled: headers-only tree/' "$WORK/headers/scripts/Makefile"
           # Rebuild the host tools (fixdep, modpost, ...) for x86-64 and prepare the tree.
           make -C "$WORK/headers" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules_prepare
           make -C "$WORK/headers" M="$WORK/oaf-src" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
