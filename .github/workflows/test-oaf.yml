@@ -40,6 +40,8 @@ jobs:
 
           git clone --depth=1 https://github.com/destan19/OpenAppFilter "$WORK/OpenAppFilter"
           cp -rf "$WORK/OpenAppFilter/oaf/src" "$WORK/oaf-src"
+          # Rebuild the host tools (fixdep, modpost, ...) for x86-64 and prepare the tree.
+          make -C "$WORK/headers" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules_prepare
           make -C "$WORK/headers" M="$WORK/oaf-src" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
             KCFLAGS="-Wno-error=missing-prototypes -Wno-error=strict-prototypes -Wno-error=missing-declarations -Wno-error=unused-variable -Wno-error=declaration-after-statement -Wno-error=implicit-fallthrough -Wno-error=missing-braces -Wno-error=parentheses -Wno-error=format -Wno-frame-larger-than" \
             modules
