@@ -36,7 +36,8 @@ jobs:
           sed -i '/CONFIG_CC_HAS_MIN_FUNCTION_ALIGNMENT/d' "$WORK/headers/include/config/auto.conf" "$WORK/headers/include/generated/autoconf.h"
           touch "$WORK/headers/include/config/auto.conf" \
                 "$WORK/headers/include/config/auto.conf.cmd" \
-                "$WORK/headers/include/generated/autoconf.h"
+                "$WORK/headers/include/generated/autoconf.h" \
+                "$WORK/headers/include/generated/rustc_cfg"
 
           git clone --depth=1 https://github.com/destan19/OpenAppFilter "$WORK/OpenAppFilter"
           cp -rf "$WORK/OpenAppFilter/oaf/src" "$WORK/oaf-src"
