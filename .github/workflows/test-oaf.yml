@@ -17,7 +17,7 @@ jobs:
           set -euo pipefail
           WORK="$RUNNER_TEMP/flippy"
           mkdir -p "$WORK"
-          kfile="$(curl -fsSL https://api.github.com/repos/ophub/kernel/releases/tags/kernel_flippy | python3 -c 'import sys,json,re; d=json.load(sys.stdin); v=sorted([a["name"] for a in d["assets"] if re.fullmatch(r"6\.12\.\d+\.tar\.gz", a["name"])], key=lambda s:[int(x) for x in s[:-7].split(".")]); print(v[-1])')"
+          kfile="$(curl -fsSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/ophub/kernel/releases/tags/kernel_flippy | python3 -c 'import sys,json,re; d=json.load(sys.stdin); v=sorted([a["name"] for a in d["assets"] if re.fullmatch(r"6\.12\.\d+\.tar\.gz", a["name"])], key=lambda s:[int(x) for x in s[:-7].split(".")]); print(v[-1])')"
           echo "bundle: $kfile"
           curl -fsSL "https://github.com/ophub/kernel/releases/download/kernel_flippy/$kfile" -o "$WORK/kernel.tar.gz"
           tar -xzf "$WORK/kernel.tar.gz" -C "$WORK"
