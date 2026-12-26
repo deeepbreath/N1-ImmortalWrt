@@ -2,6 +2,10 @@
 
 每次发布（tag `ImmortalWrt_YYYYMMDD`）时，构建流程会读取本文件中对应日期的 `## YYYY-MM-DD` 小节，作为 Releases 页面的「更新内容」；如果当天没有对应小节，则自动回退为上次 Release 以来的提交记录。
 
+## 2026-12-27
+
+- 默认关闭 LuCI 的 HTTP→HTTPS 自动跳转：移除 nginx 默认的 `_redirect2ssl` 跳转服务，并让 `_lan` 同时监听 80 端口，可直接通过 `http://<IP>` 访问后台（443 端口的 HTTPS 仍保留）
+
 ## 2026-12-20
 
 - 新增 OpenAppFilter（luci-app-oaf）插件：基于 DPI 的应用识别与家长控制 / 应用过滤，支持按用户、MAC 过滤应用；默认以旁路由模式启用（LAN 接口 eth0，关闭 flow offloading / fullcone 避免流量绕过过滤）

@@ -1,0 +1,28 @@
+#!/bin/sh
+# Disable the automatic HTTP -> HTTPS redirect on the LuCI web interface.
+#
+# ImmortalWrt's nginx UCI defaults ship a '_redirect2ssl' server on port 80
+# that returns 302 https://$host$request_uri. Remove it and let the '_lan'
+# server (which already serves LuCI) also listen on port 80, so that
+# http://<lan-ip> opens LuCI directly. HTTPS on port 443 stays available.
+[ -f /etc/config/nginx ] || exit 0
+
+uci -q delete nginx._redirect2ssl
+
+if uci -q get nginx._lan >/dev/null; then
+	uci -q del_list nginx._lan.listen='80'
+	uci -q add_list nginx._lan.listen='80'
+	uci -q del_list nginx._lan.listen='[::]:80'
+	uci -q add_list nginx._lan.listen='[::]:80'
+fi
+
+uci -q commit nginx
+
+# The MaoFan login template also probes uhttpd's listen_https and redirects
+# to HTTPS when it is set; clear it if a uhttpd config happens to exist.
+if [ -f /etc/config/uhttpd ] && uci -q get uhttpd.main.listen_https >/dev/null; then
+	uci -q delete uhttpd.main.listen_https
+	uci -q commit uhttpd
+fi
+
+exit 0
