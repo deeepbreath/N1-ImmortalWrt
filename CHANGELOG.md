@@ -2,6 +2,10 @@
 
 每次发布（tag `ImmortalWrt_YYYYMMDD`）时，构建流程会读取本文件中对应日期的 `## YYYY-MM-DD` 小节，作为 Releases 页面的「更新内容」；如果当天没有对应小节，则自动回退为上次 Release 以来的提交记录。
 
+## 2026-12-28
+
+- 修复 LuCI「系统 → 管理权 → HTTP(S) Access → 重定向到 HTTPS」开关不生效：固件实际使用 nginx，该开关改的是 uhttpd 配置；现由 nginx 启动/重载时按 `uhttpd.main.redirect_https` 同步 `_redirect2ssl` 与 `_lan` 的 80 端口监听，并在 uhttpd 配置变更时自动触发 nginx reload
+
 ## 2026-12-27
 
 - 默认关闭 LuCI 的 HTTP→HTTPS 自动跳转：移除 nginx 默认的 `_redirect2ssl` 跳转服务，并让 `_lan` 同时监听 80 端口，可直接通过 `http://<IP>` 访问后台（443 端口的 HTTPS 仍保留）
