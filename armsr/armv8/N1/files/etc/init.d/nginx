@@ -54,6 +54,13 @@ nginx_check_luci_template() {
 	fi
 }
 
+nginx_listen_count() {
+	# `uci get` prints list options as a single space-separated line
+	# (entries containing spaces are quoted), so split it before matching.
+	uci -q get "nginx.$1.listen" 2>/dev/null | tr ' ' '\n' |
+		grep -Fxc "$2" || true
+}
+
 nginx_redirect_sync() {
 	[ -f /etc/config/nginx ] || return 0
 	uci -q get nginx._lan >/dev/null || return 0
@@ -64,7 +71,10 @@ nginx_redirect_sync() {
 	esac
 
 	if [ "$enabled" = 1 ]; then
-		if [ "$(uci -q get nginx._redirect2ssl.return)" != '302 https://$host$request_uri' ]; then
+		if [ "$(uci -q get nginx._redirect2ssl.return)" != '302 https://$host$request_uri' ] ||
+		   [ "$(uci -q get nginx._redirect2ssl.server_name)" != '_redirect2ssl' ] ||
+		   [ "$(nginx_listen_count _redirect2ssl '80')" != 1 ] ||
+		   [ "$(nginx_listen_count _redirect2ssl '[::]:80')" != 1 ]; then
 			uci -q delete nginx._redirect2ssl || true
 			uci -q set nginx._redirect2ssl=server
 			uci -q add_list nginx._redirect2ssl.listen='80'
@@ -73,12 +83,12 @@ nginx_redirect_sync() {
 			uci -q set nginx._redirect2ssl.return='302 https://$host$request_uri'
 			changed=1
 		fi
-		if uci -q get nginx._lan.listen | grep -Fxq '80'; then
-			uci -q del_list nginx._lan.listen='80'
+		if [ "$(nginx_listen_count _lan '80')" != 0 ]; then
+			uci -q del_list nginx._lan.listen='80' || true
 			changed=1
 		fi
-		if uci -q get nginx._lan.listen | grep -Fxq '[::]:80'; then
-			uci -q del_list nginx._lan.listen='[::]:80'
+		if [ "$(nginx_listen_count _lan '[::]:80')" != 0 ]; then
+			uci -q del_list nginx._lan.listen='[::]:80' || true
 			changed=1
 		fi
 	else
@@ -86,11 +96,13 @@ nginx_redirect_sync() {
 			uci -q delete nginx._redirect2ssl
 			changed=1
 		fi
-		if ! uci -q get nginx._lan.listen | grep -Fxq '80'; then
+		if [ "$(nginx_listen_count _lan '80')" != 1 ]; then
+			uci -q del_list nginx._lan.listen='80' || true
 			uci -q add_list nginx._lan.listen='80'
 			changed=1
 		fi
-		if ! uci -q get nginx._lan.listen | grep -Fxq '[::]:80'; then
+		if [ "$(nginx_listen_count _lan '[::]:80')" != 1 ]; then
+			uci -q del_list nginx._lan.listen='[::]:80' || true
 			uci -q add_list nginx._lan.listen='[::]:80'
 			changed=1
 		fi
