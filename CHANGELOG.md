@@ -5,6 +5,7 @@
 ## 2026-12-28
 
 - 修复 LuCI「系统 → 管理权 → HTTP(S) Access → 重定向到 HTTPS」开关不生效：固件实际使用 nginx，该开关改的是 uhttpd 配置；现由 nginx 启动/重载时按 `uhttpd.main.redirect_https` 同步 `_redirect2ssl` 与 `_lan` 的 80 端口监听，并在 uhttpd 配置变更时自动触发 nginx reload
+- uhttpd 改为监听 8080 并随开机启用，与 nginx（80/443 提供 LuCI / quickfile）共存；luci-app-amlogic 的插件自更新清理脚本和 luci-app-honk 的 postinst 中的 `uhttpd restart` 可正常执行，不再与 nginx 争抢端口
 
 ## 2026-12-27
 
