@@ -18,11 +18,9 @@ fi
 
 uci -q commit nginx
 
-# The MaoFan login template also probes uhttpd's listen_https and redirects
-# to HTTPS when it is set; clear it if a uhttpd config happens to exist.
-if [ -f /etc/config/uhttpd ] && uci -q get uhttpd.main.listen_https >/dev/null; then
-	uci -q delete uhttpd.main.listen_https
-	uci -q commit uhttpd
-fi
+# 60_nginx-luci-support already started nginx earlier during first-boot
+# uci-defaults. Restart it so it regenerates uci.conf from the updated config;
+# on later boots procd also reloads it via the uhttpd config-change trigger.
+[ -x /etc/init.d/nginx ] && /etc/init.d/nginx restart
 
 exit 0

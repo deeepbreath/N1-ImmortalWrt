@@ -6,7 +6,13 @@
 
 - 修复 LuCI「系统 → 管理权 → HTTP(S) Access → 重定向到 HTTPS」开关不生效：固件实际使用 nginx，该开关改的是 uhttpd 配置；现由 nginx 启动/重载时按 `uhttpd.main.redirect_https` 同步 `_redirect2ssl` 与 `_lan` 的 80 端口监听，并在 uhttpd 配置变更时自动触发 nginx reload
 - uhttpd 改为监听 8080 并随开机启用，与 nginx（80/443 提供 LuCI / quickfile）共存；luci-app-amlogic 的插件自更新清理脚本和 luci-app-honk 的 postinst 中的 `uhttpd restart` 可正常执行，不再与 nginx 争抢端口
-- 修复 `.config` 中 `CONFIG_PACKAGE_uhttpd=n` 导致 uhttpd 未打包的问题：改为显式启用 uhttpd，恢复 LuCI「系统 → 管理权 → HTTP(S) Access」页面、uhttpd 8080 监听以及「重定向到 HTTPS」开关同步
+- 修复 `.config` 中 `CONFIG_PACKAGE_uhttpd=n` 导致 uhttpd 未打包的问题：改为显式启用 uhttpd 并补入 `uhttpd-mod-ubus`，恢复 LuCI「系统 → 管理权 → HTTP(S) Access」页面、uhttpd 8080 监听（含 `/ubus`）以及「重定向到 HTTPS」开关同步
+- 关闭在线升级时自动写入 mainline U-Boot（`amlogic_write_bootloader` 改回 `'0'`），避免常规固件更新改写 eMMC 引导区
+- 精简无 PPP 固件的 LuCI 界面：移除首次启动后残留的 PPP 系列协议脚本入口（`luci-proto-ppp` 受 `luci-nginx` 依赖约束仍会被构建，但不再出现在协议下拉框中）
+- 固定第三方构建来源版本：5 个外部软件包仓库改为按固定 commit 拉取，GitHub Actions 的 checkout 与 ophub 打包器 action 固定到具体 commit SHA；`diy.sh` 不再删除 feeds 中的官方包目录（dae / passwall / samba4），并移除已失效的 rust LLVM sed 替换
+- 构建稳定性与并发保护：加入 `concurrency` 串行排队（避免同日并行构建互相覆盖同名 Release 文件）、`timeout-minutes: 300` 超时上限和显式 `contents: write` 权限；rootfs 编译失败时保持并行并输出详细日志重试，不再回退到极慢的 `-j1` 单线程重编；定时构建时间调整为每月 1/16 日 UTC 02:37（北京时间 10:37），避开 GitHub 整点与午夜调度高峰
+- 日期与 Release 排版修正：`FILE_DATE` 统一按北京时间（Asia/Shanghai）生成以匹配 `CHANGELOG.md` 日期，Release notes 的基本信息改为标准 Markdown 列表避免挤成一行
+- 修复首次开机（无需重启一次）的脚本生效顺序：procd `rcS` 在 `S10boot` 前一次性展开 `/etc/rc.d/S*`，`99-n1-oaf` 在 `enable` 后立即 `start` `oaf-ko`，确保 `appfilter`（START=96）启动前 `oaf.ko` 已加载；`99-n1-nginx-http` 修改配置后立即重启 nginx，使 80 端口直连/跳转配置在首启即生效
 - 新增 luci-app-ddns-go 插件及简体中文语言包（luci-i18n-ddns-go-zh-cn）：支持 IPv6 的动态 DNS 客户端，Web 管理界面默认监听 9876，服务默认关闭，不影响 nginx / uhttpd；同时启用 LuCI 中文语言开关（`CONFIG_LUCI_LANG_zh_Hans=y`），已安装的 LuCI 组件也会带上简体中文翻译
 - root 默认密码设置为 password（与 Release 说明一致），建议首次登录后及时修改
 

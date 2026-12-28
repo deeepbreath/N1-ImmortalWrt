@@ -1,0 +1,14 @@
+#!/bin/sh
+# luci-nginx Kconfig-selects luci-proto-ppp, so the package itself cannot be
+# dropped via .config even though CONFIG_PACKAGE_luci-proto-ppp=n is requested.
+# This firmware intentionally ships without ppp (ppp=n / kmod-ppp=n), so remove
+# the PPP-family JS protocol handlers to keep them out of LuCI's protocol list.
+rm -f /www/luci-static/resources/protocol/l2tp.js \
+      /www/luci-static/resources/protocol/ppp.js \
+      /www/luci-static/resources/protocol/pppoa.js \
+      /www/luci-static/resources/protocol/pppoe.js \
+      /www/luci-static/resources/protocol/pptp.js
+rm -f /tmp/luci-indexcache.*
+rm -rf /tmp/luci-modulecache/
+
+exit 0

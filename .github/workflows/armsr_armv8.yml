@@ -3,20 +3,32 @@ name: Build ImmortalWrt-25.12 for armsr_armv8
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 0 1,16 * *"
+    # 02:37 UTC = 10:37 Asia/Shanghai on the 1st and 16th of each month.
+    # Off-peak minute and away from the congested 00:00 UTC midnight window.
+    - cron: "37 2 1,16 * *"
 
 env:
   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   REPO_URL: https://github.com/immortalwrt/immortalwrt
   REPO_BRANCH: openwrt-25.12
+  TZ: Asia/Shanghai
+
+# Serialize builds so concurrent runs cannot overwrite the same-day release tag
+# and assets. Queued runs do not cancel a multi-hour build already in progress.
+concurrency:
+  group: build-n1-immortalwrt
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
-        uses: actions/checkout@main
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
 
       # Drop preinstalled toolchains we never use to keep ~25GB free and avoid
       # "No space left on device".
@@ -35,20 +47,20 @@ jobs:
           sudo -E apt-get -qq update > /dev/null
           sudo -E apt-get -qq install -y autopoint device-tree-compiler gcc-aarch64-linux-gnu gettext gperf intltool kmod libelf-dev libncurses-dev python3-docutils python3-ply python3-pyelftools > /dev/null
           sudo mkdir -p /workdir
-          sudo chown $USER:$GROUPS /workdir
+          sudo chown "$(id -u):$(id -g)" /workdir
 
       - name: Clone source code
         working-directory: /workdir
         run: |
-          git clone $REPO_URL -b $REPO_BRANCH --single-branch --depth=1 openwrt
-          ln -sf /workdir/openwrt $GITHUB_WORKSPACE/openwrt
-          echo "FILE_DATE=$(date +"%Y%m%d")" >> $GITHUB_ENV
+          git clone "$REPO_URL" -b "$REPO_BRANCH" --single-branch --depth=1 openwrt
+          ln -sf /workdir/openwrt "$GITHUB_WORKSPACE/openwrt"
+          echo "FILE_DATE=$(TZ=Asia/Shanghai date +%Y%m%d)" >> "$GITHUB_ENV"
 
       - name: Update & Install feeds
         working-directory: ./openwrt
         run: |
           ./scripts/feeds update -a
-          bash $GITHUB_WORKSPACE/armsr/armv8/diy/diy.sh
+          bash "$GITHUB_WORKSPACE/armsr/armv8/diy/diy.sh"
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
@@ -65,7 +77,9 @@ jobs:
       - name: Compile rootfs
         working-directory: ./openwrt
         run: |
-          make -j$(( $(nproc) + 1 )) || make -j1 V=s
+          # Retry in parallel (incremental) with verbose logging on failure instead
+          # of falling back to a slow -j1 pass that can push the job into timeout.
+          make -j$(( $(nproc) + 1 )) || make -j$(( $(nproc) + 1 )) V=s
 
       # ophub's packer replaces /lib/modules with the flippy kernel's modules, so the
       # kmod-oaf built by ImmortalWrt is discarded (and its vermagic would not match the
@@ -110,7 +124,8 @@ jobs:
 
           src="openwrt/package/OpenAppFilter/oaf/src"
           if [ ! -d "$src" ]; then
-            git clone --depth=1 https://github.com/destan19/OpenAppFilter "$WORK/OpenAppFilter"
+            git clone --filter=blob:none --no-checkout https://github.com/destan19/OpenAppFilter "$WORK/OpenAppFilter"
+            git -C "$WORK/OpenAppFilter" checkout -q 282ea051b10a4c0ffc67037d631793b655c50b9d
             src="$WORK/OpenAppFilter/oaf/src"
           fi
           cp -rf "$src" "$WORK/oaf-src"
@@ -152,7 +167,7 @@ jobs:
           rm -f "$list" "$rel"
 
       - name: Package N1 firmware
-        uses: ophub/amlogic-s9xxx-openwrt@main
+        uses: ophub/amlogic-s9xxx-openwrt@d3c2afacc1a1db1beb46bede8e3c6d71b101076f # main
         with:
           openwrt_path: openwrt/bin/targets/armsr/armv8/*rootfs.tar.gz
           openwrt_board: s905d
@@ -164,6 +179,7 @@ jobs:
 
       - name: Upload N1 firmware to release
         run: |
+          set -euo pipefail
           tag="ImmortalWrt_${{ env.FILE_DATE }}"
           repo="${{ github.repository }}"
           sha="${{ github.sha }}"
@@ -182,11 +198,11 @@ jobs:
             --jq "[.[] | select(.tagName != \"$tag\")][0].tagName // empty" 2>/dev/null || true)"
           date_dash="$(printf '%s' "${{ env.FILE_DATE }}" | sed 's/\(....\)\(..\)\(..\)/\1-\2-\3/')"
           {
-            printf '首次使用建议全新刷写\n'
-            printf '* 基本信息\n'
-            printf 'IP: 10.0.0.10\n'
-            printf '账户: root\n'
-            printf '密码: password\n'
+            printf '首次使用建议全新刷写\n\n'
+            printf '## 基本信息\n\n'
+            printf -- '- IP: `10.0.0.10`\n'
+            printf -- '- 账户: `root`\n'
+            printf -- '- 密码: `password`\n'
             printf '\n## 更新内容\n\n'
             changes=""
             if [ -f "$GITHUB_WORKSPACE/CHANGELOG.md" ]; then
