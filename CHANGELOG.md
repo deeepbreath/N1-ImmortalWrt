@@ -7,7 +7,7 @@
 - 修复 LuCI「系统 → 管理权 → HTTP(S) Access → 重定向到 HTTPS」开关不生效：固件实际使用 nginx，该开关改的是 uhttpd 配置；现由 nginx 启动/重载时按 `uhttpd.main.redirect_https` 同步 `_redirect2ssl` 与 `_lan` 的 80 端口监听，并在 uhttpd 配置变更时自动触发 nginx reload
 - uhttpd 改为监听 8080 并随开机启用，与 nginx（80/443 提供 LuCI / quickfile）共存；luci-app-amlogic 的插件自更新清理脚本和 luci-app-honk 的 postinst 中的 `uhttpd restart` 可正常执行，不再与 nginx 争抢端口
 - 新增 luci-app-ddns-go 插件及简体中文语言包（luci-i18n-ddns-go-zh-cn）：支持 IPv6 的动态 DNS 客户端，Web 管理界面默认监听 9876，服务默认关闭，不影响 nginx / uhttpd；同时启用 LuCI 中文语言开关（`CONFIG_LUCI_LANG_zh_Hans=y`），已安装的 LuCI 组件也会带上简体中文翻译
-- 修正 Release 说明：root 默认密码为空（留空直接登录），建议首次登录后及时设置密码
+- root 默认密码设置为 password（与 Release 说明一致），建议首次登录后及时修改
 
 ## 2026-12-27
 

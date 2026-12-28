@@ -186,7 +186,7 @@ jobs:
             printf '* 基本信息\n'
             printf 'IP: 10.0.0.10\n'
             printf '账户: root\n'
-            printf '密码: 空（留空直接登录，建议首次登录后及时设置）\n'
+            printf '密码: password\n'
             printf '\n## 更新内容\n\n'
             changes=""
             if [ -f "$GITHUB_WORKSPACE/CHANGELOG.md" ]; then
