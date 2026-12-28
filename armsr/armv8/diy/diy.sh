@@ -17,6 +17,10 @@ cp -rf clone/maofan/packages/luci-theme-maofan feeds/luci/themes/
 cp -rf clone/maofan/packages/luci-app-maofan clone/maofan/packages/maofan-data feeds/luci/applications/
 sed -i 's/--set=llvm.download-ci-llvm=true/--set=llvm.download-ci-llvm=false/' feeds/packages/lang/rust/Makefile
 
+# Set the default root password to "password" (same hash as ophub's default config)
+sed -i 's/^root:::/root:$1$V4UetPzk$CYXluq4wUazHjmCDBCqXF.::/' package/base-files/files/etc/shadow
+grep -q '^root:\$1\$V4UetPzk\$CYXluq4wUazHjmCDBCqXF\.:' package/base-files/files/etc/shadow
+
 # OpenAppFilter (luci-app-oaf pulls in appfilter + kmod-oaf)
 mkdir -p package/OpenAppFilter
 cp -rf clone/openappfilter/luci-app-oaf clone/openappfilter/open-app-filter clone/openappfilter/oaf package/OpenAppFilter/
